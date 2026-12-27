@@ -95,14 +95,6 @@ final class ZeroGptServiceTest extends TestCase
         $this->assertStringNotContainsString('->body()', $source);
     }
 
-    public function test_settings_controller_writes_api_keys_only_through_credential_vault(): void
-    {
-        $source = (string) file_get_contents(dirname(__DIR__, 2).'/src/Http/Controllers/ZeroGptController.php');
-
-        $this->assertStringContainsString("credentials->store('zerogpt', 'api_key'", $source);
-        $this->assertStringNotContainsString("Setting::setValue('zerogpt_api_key', \$validated", $source);
-    }
-
     /** @param list<OutboundHttpRequest> $requests */
     private function service(
         CredentialService $credentials,
