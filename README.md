@@ -8,7 +8,7 @@ Asks ZeroGPT how much of a text was written by AI and returns the percentages an
 - Package slug: `zerogpt`
 - Composer name: `hexawebsystems/laravel-hexa-package-zerogpt`
 - PHP namespace: `hexa_package_zerogpt`
-- Version: `2.0.10`
+- Version: `2.0.11`
 - Installed on: Code, Publish
 
 ## Required packages and tools
@@ -48,7 +48,7 @@ Changed on the settings page:
 - `zerogpt_enabled`: on or off. Default: `enabled` in the config, `true`.
 - `zerogpt_debug_mode`: debug mode. Default off.
 
-`config/zerogpt.php` holds `version`, `enabled` and `api_url`. Its `setting_keys` list is not read by the code.
+`config/zerogpt.php` holds `version`, `enabled` and `api_url`.
 
 ## Stored data
 
