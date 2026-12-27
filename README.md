@@ -1,48 +1,73 @@
-# .
+# laravel-hexa-package-zerogpt
 
-ZeroGPT  — AI content detection with per-sentence probability scoring
+Asks ZeroGPT how much of a text was written by AI and returns the percentages and the sentences it marks. It keeps no results.
 
 ## Identity
 
-- Kind: Laravel support package
-- Version: `2.0.10`
+- Kind: Laravel package, a connector to one outside service
+- Package slug: `zerogpt`
 - Composer name: `hexawebsystems/laravel-hexa-package-zerogpt`
 - PHP namespace: `hexa_package_zerogpt`
-- Requires: `php` ^8.2, `hexawebsystems/laravel-hexa-core` *
-- Installed: in a Hexa Core app, `packages/hexawebsystems/.`
+- Version: `2.0.10`
+- Installed on: Code, Publish
+
+## Required packages and tools
+
+- PHP `^8.2`.
+- `hexawebsystems/laravel-hexa-core`, any version: guarded web requests (`SafeOutboundHttpClient`), encrypted credentials, settings, the AI usage record (`AiTransactionRecorder`), sign-in checks and the package list.
 
 ## Features
 
-- **ZeroGptController** (`src/Http/Controllers/ZeroGptController.php`): settings + raw test page + detect endpoint.
-- **ZeroGptServiceProvider** (`src/Providers/ZeroGptServiceProvider.php`): registers config, routes, views, settings card, sidebar.
-- **ZeroGptService** (`src/Services/ZeroGptService.php`): AI-content detection through ZeroGPT's text detection endpoint.
+### AI detection
+
+`ZeroGptService::detect($text)` gives `success`, `message` and `data`: `is_human_written` and `fake_percentage` (0 to 100), `ai_words`, `text_words`, `sentences` (the ones ZeroGPT marks as AI) and `raw` (its own answer). It refuses without an API key or when the package is off. Main file: `src/Services/ZeroGptService.php`.
+
+### Debug mode
+
+With debug mode on, only the first three sentences are sent.
 
 ## How it is used
 
-Pages and endpoints:
+Every route needs a signed-in user whose role allows that route name (`web`, `auth`, `locked`, `system_lock`, `two_factor`, `role`).
 
-- `GET /zerogpt/settings` (`zerogpt.settings`)
-- `POST /zerogpt/settings` (`zerogpt.settings.save`)
-- `POST /zerogpt/test` (`zerogpt.test`)
-- `GET /raw-zerogpt` (`zerogpt.raw`)
-- `POST /zerogpt/detect` (`zerogpt.detect`)
+| Route | Name | What it does |
+| --- | --- | --- |
+| `GET /raw-zerogpt` | `zerogpt.raw` | A page to try a text |
+| `POST /zerogpt/detect` | `zerogpt.detect` | Checks `text`, at least 10 characters |
+| `GET /zerogpt/settings` | `zerogpt.settings` | The settings page |
+| `POST /zerogpt/settings` | `zerogpt.settings.save` | Saves the settings |
+| `POST /zerogpt/test` | `zerogpt.test` | The connection test: checks a two-word text with the saved key |
+
+It also adds a card to Core's settings page. The package has no commands.
 
 ## Settings
 
-Hexa Core settings read or written by the package: `zerogpt_api_key`, `zerogpt_debug_mode`, `zerogpt_enabled`.
+Changed on the settings page:
 
-Config `config/zerogpt.php`: `version`, `enabled`, `api_url`, `setting_keys`.
+- The ZeroGPT API key: stored encrypted by Core's credential store as `zerogpt`, `api_key`. The older setting `zerogpt_api_key` is read only when that is empty.
+- `zerogpt_enabled`: on or off. Default: `enabled` in the config, `true`.
+- `zerogpt_debug_mode`: debug mode. Default off.
+
+`config/zerogpt.php` holds `version`, `enabled` and `api_url`. Its `setting_keys` list is not read by the code.
+
+## Stored data
+
+No tables. Core keeps the settings and credentials.
 
 ## What it calls
 
-- Outside services: `api.zerogpt.com`.
+- `api.zerogpt.com`.
+- Hexa Core: `SafeOutboundHttpClient`, `CredentialService`, `Setting`, `AiTransactionRecorder` (one entry per check or test), `PackageRegistryService` and `hexaLog()` when settings are saved.
 
 ## Code layout
 
-- Service provider: `hexa_package_zerogpt\Providers\ZeroGptServiceProvider`.
-- Folders: `src/Http/Controllers/`, `src/Providers/`, `src/Services/`.
-- Views: `resources/views/` (3 entries).
+- `src/Services`: the ZeroGPT client.
+- `src/Http/Controllers`: the pages and their actions.
+- `src/Providers`: registration.
+- `config`, `routes`, `resources/views`: defaults, routes and pages.
 
 ## Tests
 
-`tests/` holds 2 test file(s). Run them from the host app with `php artisan test packages/hexawebsystems/./tests`.
+Covered: the connection test, safe failures, what a detection returns, the API key saved only encrypted, and the sign-in checks of the routes.
+
+Run from the application root: `php scripts/test-packages.php --package=laravel-hexa-package-zerogpt`
